@@ -31,7 +31,7 @@
 1. Tải source code về máy:
    ```bash
    git clone [https://github.com/](https://github.com/)<ten-tai-khoan>/PetAdoption.Web.git
-2.Mở SQL Server Management Studio (SSMS), tạo database PetAdoptionDb (hoặc chạy file PetAdoptionDb.sql nếu có đính kèm).Mở file appsettings.json (và appsettings.Development.json), sửa lại chuỗi kết nối DefaultConnection cho khớp với tên server SQL trên máy bạn:"ConnectionStrings": {
+2. Mở SQL Server Management Studio (SSMS), tạo database PetAdoptionDb (hoặc chạy file PetAdoptionDb.sql nếu có đính kèm).Mở file appsettings.json (và appsettings.Development.json), sửa lại chuỗi kết nối DefaultConnection cho khớp với tên server SQL trên máy bạn:"ConnectionStrings": {
   "DefaultConnection": "Server=.;Database=PetAdoptionDb;Trusted_Connection=True;TrustServerCertificate=True;"
 }
 3. Tài khoản đăng nhập mẫu
