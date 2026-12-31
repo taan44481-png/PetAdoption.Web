@@ -1,0 +1,350 @@
+﻿@model IEnumerable<PetAdoption.Web.Models.AdoptionRequest>
+@using PetAdoption.Web.Models
+@{
+    var isManager = User.IsInRole("Staff") || User.IsInRole("Admin");
+    ViewData["Title"] = isManager ? "Quản lý đơn nhận nuôi" : "Đơn nhận nuôi của tôi";
+    var requestList = Model?.ToList() ?? new List<AdoptionRequest>();
+    var pendingCount = requestList.Count(r => r.Status == "Pending");
+
+    var petsDict = ViewBag.Pets as Dictionary<int, Pet> ?? new Dictionary<int, Pet>();
+    var usersDict = ViewBag.Users as Dictionary<int, User> ?? new Dictionary<int, User>();
+}
+
+<style>
+    .req-header-banner {
+        background: linear-gradient(135deg, #fff5eb 0%, #ffe4d6 60%, #fff9e6 100%);
+        border: 1px solid #ffd8be;
+        border-radius: 1.25rem;
+    }
+
+    .req-table-card {
+        border: 1px solid #fed7aa;
+        border-radius: 1.25rem;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .req-user-card {
+        border: 1px solid #fed7aa;
+        border-radius: 1.25rem;
+        background: #ffffff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .req-user-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.07);
+        }
+
+    .btn-coral {
+        background: linear-gradient(135deg, #ff7a59, #ff5733);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+    }
+
+        .btn-coral:hover {
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(255, 107, 74, 0.3);
+        }
+
+    .badge-pending-warm {
+        background-color: #fef3c7 !important;
+        color: #92400e !important;
+        border: 1px solid #f59e0b !important;
+        font-weight: 600;
+    }
+
+    .badge-approved-warm {
+        background-color: #dcfce7 !important;
+        color: #166534 !important;
+        border: 1px solid #22c55e !important;
+        font-weight: 600;
+    }
+
+    .badge-rejected-warm {
+        background-color: #fee2e2 !important;
+        color: #991b1b !important;
+        border: 1px solid #ef4444 !important;
+        font-weight: 600;
+    }
+</style>
+
+<!-- HEADER TƯƠI SÁNG -->
+<div class="req-header-banner p-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="badge rounded-pill px-3 py-1 mb-2" style="background-color: #ffedd5; color: #c2410c;">
+            📋 @(isManager ? "Xét duyệt nhận nuôi" : "Hành trình đón bé")
+        </span>
+        <h2 class="fw-bold text-dark mb-1">
+            @(isManager ? "Quản lý đơn đăng ký nhận nuôi" : "Đơn nhận nuôi của tôi")
+        </h2>
+        <p class="text-secondary small mb-0">
+            @(isManager
+                        ? "Liên hệ người đăng ký qua SĐT/Zalo, Email và gửi lịch hẹn đón bé trực tiếp trên từng đơn."
+                        : "Theo dõi trạng thái xét duyệt và lời nhắn phản hồi từ Trạm Yêu Thương.")
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
+            Tổng: <strong style="color: #ea580c;">@requestList.Count</strong> đơn
+        </span>
+        @if (pendingCount > 0)
+        {
+            <span class="badge badge-pending-warm px-3 py-2 rounded-pill">
+                ⏳ <strong>@pendingCount</strong> chờ duyệt
+            </span>
+        }
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success rounded-4 border-0 shadow-sm">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger rounded-4 border-0 shadow-sm">@TempData["Error"]</div>
+}
+
+@if (!requestList.Any())
+{
+    <div class="text-center p-5 bg-white rounded-4 border shadow-sm">
+        <div class="fs-1 mb-2">💌</div>
+        <h5 class="fw-bold text-dark">
+            @(isManager ? "Chưa có đơn đăng ký nhận nuôi nào" : "Bạn chưa gửi yêu cầu nhận nuôi nào")
+        </h5>
+        <p class="text-muted small mb-3">
+            @(isManager
+                    ? "Khi người dùng gửi yêu cầu nhận nuôi thú cưng, đơn sẽ hiển thị tại đây."
+                    : "Hãy khám phá danh sách các bé đang chờ mái ấm để gửi yêu cầu đầu tiên nhé!")
+    </p>
+    @if (!isManager)
+        {
+            <a asp-controller="Pets" asp-action="Index" class="btn btn-coral rounded-pill px-4">
+                Tìm bé nhận nuôi ngay
+            </a>
+        }
+    </div>
+}
+else if (isManager)
+{
+    <!-- GIAO DIỆN BẢNG DUYỆT ĐƠN & LIÊN HỆ CHO ADMIN & STAFF -->
+    <div class="req-table-card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Đơn</th>
+                        <th>Thú cưng</th>
+                        <th>Người đăng ký &amp; Liên hệ</th>
+                        <th>Lời nhắn của khách</th>
+                        <th>Trạng thái</th>
+                        <th class="pe-4" style="min-width: 270px;">Phản hồi &amp; Xử lý</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in requestList)
+                    {
+                        petsDict.TryGetValue(item.PetId, out var pet);
+                        usersDict.TryGetValue(item.AdopterUserId, out var adopter);
+                        var phone = !string.IsNullOrWhiteSpace(item.ContactPhone) ? item.ContactPhone : adopter?.PhoneNumber;
+                        var digitsOnly = new string((phone ?? "").Where(char.IsDigit).ToArray());
+
+                        var statusBadge = item.Status switch
+                        {
+                            "Approved" => "badge-approved-warm",
+                            "Rejected" => "badge-rejected-warm",
+                            _ => "badge-pending-warm"
+                        };
+                        var statusLabel = item.Status switch
+                        {
+                            "Approved" => "Đã duyệt",
+                            "Rejected" => "Từ chối",
+                            _ => "Chờ duyệt"
+                        };
+
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-dark">#@item.RequestId</div>
+                                <div class="small text-muted">@item.CreatedAt.ToString("dd/MM/yyyy")</div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrWhiteSpace(pet?.ImageUrl))
+                                    {
+                                        <img src="@pet.ImageUrl" alt="@pet.Name" class="rounded-3 border"
+                                             style="width: 48px; height: 48px; object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light border rounded-3 d-flex align-items-center justify-content-center"
+                                             style="width: 48px; height: 48px;">
+                                            🐾
+                                        </div>
+                                    }
+                                    <div>
+                                        <a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId"
+                                           class="fw-bold text-dark text-decoration-none">
+                                            @(pet?.Name ?? $"Bé #{item.PetId}")
+                                        </a>
+                                        @if (pet != null)
+                                        {
+                                            <div class="small text-muted">@pet.Species • @pet.District</div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">@(adopter?.FullName ?? $"User #{item.AdopterUserId}")</div>
+
+                                @if (!string.IsNullOrWhiteSpace(phone))
+                                {
+                                    <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                        <a href="tel:@digitsOnly" class="badge badge-approved-warm text-decoration-none">
+                                            📞 @phone
+                                        </a>
+                                        @if (!string.IsNullOrWhiteSpace(digitsOnly))
+                                        {
+                                            <a href="https://zalo.me/@digitsOnly" target="_blank" rel="noopener"
+                                               class="badge bg-primary text-white text-decoration-none">
+                                                💬 Zalo
+                                            </a>
+                                        }
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(adopter?.Email))
+                                {
+                                    <div class="mt-1">
+                                        <a href="mailto:@adopter.Email?subject=Tr%E1%BA%A1m%20Y%C3%AAu%20Th%C6%B0%C6%A1ng%20-%20Li%C3%AAn%20h%E1%BB%87%20%C4%91%C6%A1n%20nh%E1%BA%ADn%20nu%C3%B4i%20@(Uri.EscapeDataString(pet?.Name ?? ""))"
+                                           class="small text-secondary text-decoration-none">
+                                            ✉️ @adopter.Email
+                                        </a>
+                                    </div>
+                                }
+                            </td>
+                            <td class="small text-secondary" style="max-width: 220px;">
+                                @(string.IsNullOrWhiteSpace(item.Note) ? "Không có lời nhắn." : item.Note)
+                            </td>
+                            <td>
+                                <span class="badge @statusBadge rounded-pill px-3 py-2">@statusLabel</span>
+                            </td>
+                            <td class="pe-4">
+                                @if (item.Status == "Pending")
+                                {
+                                    <form method="post" class="d-flex flex-column gap-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="text" name="staffReply" class="form-control form-control-sm rounded-3"
+                                               placeholder="Lời nhắn / lịch hẹn đón bé..." />
+                                        <div class="d-flex gap-1">
+                                            <button type="submit" asp-action="Approve" asp-route-id="@item.RequestId"
+                                                    class="btn btn-sm btn-success rounded-pill px-3 flex-grow-1">
+                                                ✓ Duyệt
+                                            </button>
+                                            <button type="submit" asp-action="Reject" asp-route-id="@item.RequestId"
+                                                    class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                                    onclick="return confirm('Từ chối đơn nhận nuôi này?');">
+                                                ✕ Từ chối
+                                            </button>
+                                        </div>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <div class="small text-secondary">
+                                        <span class="fw-semibold text-dark">Phản hồi:</span>
+                                        @(string.IsNullOrWhiteSpace(item.StaffReply) ? "Đã xử lý." : item.StaffReply)
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <!-- GIAO DIỆN THẺ CARD THEO DÕI ĐƠN CHO NGƯỜI NHẬN NUÔI -->
+    <div class="row g-4">
+        @foreach (var item in requestList)
+        {
+            petsDict.TryGetValue(item.PetId, out var pet);
+
+            var statusBadge = item.Status switch
+            {
+                "Approved" => "badge-approved-warm",
+                "Rejected" => "badge-rejected-warm",
+                _ => "badge-pending-warm"
+            };
+            var statusLabel = item.Status switch
+            {
+                "Approved" => "🎉 Đã được duyệt nhận nuôi",
+                "Rejected" => "Chưa phù hợp đợt này",
+                _ => "⏳ Đang chờ trạm xét duyệt"
+            };
+
+            <div class="col-md-6">
+                <div class="req-user-card p-4 h-100 shadow-sm d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrWhiteSpace(pet?.ImageUrl))
+                                {
+                                    <img src="@pet.ImageUrl" alt="@pet.Name" class="rounded-4 border"
+                                         style="width: 68px; height: 68px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div class="bg-light border rounded-4 d-flex align-items-center justify-content-center fs-3"
+                                         style="width: 68px; height: 68px;">
+                                        🐾
+                                    </div>
+                                }
+                                <div>
+                                    <span class="small text-muted">Mã đơn #@item.RequestId</span>
+                                    <h5 class="fw-bold text-dark mb-0">@(pet?.Name ?? $"Bé #{item.PetId}")</h5>
+                                    @if (pet != null)
+                                    {
+                                        <div class="small text-secondary">
+                                            @pet.Species • @pet.Gender • 📍 @pet.District
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                            <span class="badge @statusBadge rounded-pill px-3 py-2">@statusLabel</span>
+                        </div>
+
+                        <div class="p-3 rounded-3 mb-2" style="background-color: #fff8f3; border: 1px solid #ffedd5;">
+                            <div class="small fw-semibold text-dark mb-1">
+                                Thông tin bạn gửi @(string.IsNullOrWhiteSpace(item.ContactPhone) ? "" : $"(SĐT: {item.ContactPhone})"):
+                            </div>
+                            <p class="small text-secondary mb-0">
+                                @(string.IsNullOrWhiteSpace(item.Note) ? "Không có lời nhắn kèm theo." : item.Note)
+                            </p>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(item.StaffReply))
+                        {
+                            <div class="p-3 rounded-3 mb-3" style="background-color: #f0fdf4; border: 1px solid #bbf7d0;">
+                                <div class="small fw-bold text-success mb-1">💬 Phản hồi từ Trạm Yêu Thương:</div>
+                                <p class="small text-dark mb-0">@item.StaffReply</p>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small text-muted">Gửi lúc: @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                        <a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId"
+                           class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            Xem hồ sơ bé &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,226 @@
+﻿@model IEnumerable<PetAdoption.Web.Models.Pet>
+@{
+    ViewData["Title"] = "Trang chủ - Trạm Yêu Thương";
+    int availableCount = ViewBag.AvailableCount ?? 0;
+    int adoptedCount = ViewBag.AdoptedCount ?? 0;
+}
+
+<style>
+    .btn-register-outline {
+        background-color: #ffffff;
+        color: #1e293b;
+        border: 1.5px solid #cbd5e1;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+        .btn-register-outline:hover {
+            background-color: #fff7ed;
+            color: #ea580c;
+            border-color: #ea580c;
+            transform: translateY(-2px);
+        }
+    .hero-warm {
+        background: linear-gradient(135deg, #fff5eb 0%, #ffe4d6 50%, #fff9e6 100%);
+        border: 1px solid #ffd8be;
+        border-radius: 1.5rem;
+    }
+
+    .badge-soft-orange {
+        background-color: #ffedd5;
+        color: #c2410c;
+        font-weight: 600;
+    }
+
+    .btn-coral {
+        background: linear-gradient(135deg, #ff7a59, #ff5733);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-coral:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 107, 74, 0.35);
+    }
+
+    .pet-card {
+        border: 1px solid #f1f5f9;
+        border-radius: 1.25rem;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        background: #ffffff;
+    }
+
+    .pet-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .pet-card-img {
+        height: 220px;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    .stat-pill {
+        background: #ffffff;
+        border: 1px solid #ffedd5;
+        border-radius: 1rem;
+    }
+</style>
+
+<!-- HERO BANNER TƯƠI SÁNG -->
+<section class="hero-warm p-4 p-md-5 mb-5 shadow-sm">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge badge-soft-orange rounded-pill px-3 py-2 mb-3">
+                🐾 Trạm Cứu Hộ &amp; Nhận Nuôi Thú Cưng
+            </span>
+            <h1 class="display-5 fw-bold text-dark mb-3" style="line-height: 1.2;">
+                Trao một mái ấm,<br />
+                <span style="color: #ea580c;">nhận trọn yêu thương</span>
+            </h1>
+            <p class="lead text-secondary mb-4">
+                Mỗi bé chó, mèo tại trạm đều xứng đáng có một gia đình yêu thương và chăm sóc.
+                Khám phá danh sách các bé đang chờ được đón về nhà ngay hôm nay.
+            </p>
+            <div class="d-flex flex-wrap gap-3 mb-4">
+                <a asp-controller="Pets" asp-action="Index" class="btn btn-coral btn-lg rounded-pill px-4">
+                    Tìm bé nhận nuôi ngay
+                </a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-register-outline btn-lg rounded-pill px-4">
+                        Đăng ký thành viên
+                    </a>
+                }
+            </div>
+
+            <div class="row g-3 pt-2">
+                <div class="col-6 col-sm-5">
+                    <div class="stat-pill p-3">
+                        <div class="fs-4 fw-bold" style="color: #ea580c;">@availableCount bé</div>
+                        <div class="small text-muted">Đang chờ mái ấm mới</div>
+                    </div>
+                </div>
+                <div class="col-6 col-sm-5">
+                    <div class="stat-pill p-3">
+                        <div class="fs-4 fw-bold text-success">@adoptedCount bé</div>
+                        <div class="small text-muted">Đã tìm được gia đình</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 text-center">
+            <div class="position-relative d-inline-block">
+                <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=80"
+                     alt="Chó và mèo dễ thương"
+                     class="img-fluid rounded-4 shadow"
+                     style="max-height: 360px; object-fit: cover; border: 6px solid #ffffff;" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DANH SÁCH THÚ CƯNG NỔI BẬT -->
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+        <div>
+            <span class="text-uppercase fw-bold small" style="color: #ea580c;">Gặp gỡ các bé</span>
+            <h2 class="fw-bold text-dark mb-0">Các bé đang chờ được nhận nuôi</h2>
+        </div>
+        <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">
+            Xem tất cả thú cưng &rarr;
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var pet in Model)
+            {
+                var badgeClass = pet.Status == "Available" ? "bg-success" : "bg-warning text-dark";
+                var fallbackImg = pet.Species.Contains("Mèo", StringComparison.OrdinalIgnoreCase)
+                    ? "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80"
+                    : "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=80";
+                var displayImg = !string.IsNullOrWhiteSpace(pet.ImageUrl) ? pet.ImageUrl : fallbackImg;
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card pet-card h-100 shadow-sm">
+                        <div class="position-relative">
+                            <img src="@displayImg" alt="@pet.Name" class="pet-card-img" />
+                            <span class="badge @badgeClass position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
+                                @pet.StatusText
+                            </span>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="card-title fw-bold mb-0 text-dark">@pet.Name</h5>
+                                <span class="badge bg-light text-dark border">@pet.Gender</span>
+                            </div>
+
+                            <div class="small text-muted mb-2">
+                                <span><strong>@pet.Species</strong></span> •
+                                <span>@pet.AgeMonths tháng tuổi</span> •
+                                <span>📍 @pet.District</span>
+                            </div>
+
+                            <p class="card-text text-secondary small flex-grow-1">
+                                @(string.IsNullOrWhiteSpace(pet.Description)
+                                    ? "Bé ngoan, khỏe mạnh và đang rất mong tìm được một người bạn đồng hành yêu thương."
+                                    : (pet.Description.Length > 95 ? pet.Description[..95] + "..." : pet.Description))
+                            </p>
+
+                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@pet.PetId"
+                               class="btn btn-coral w-100 rounded-pill mt-2">
+                                Xem chi tiết &amp; Nhận nuôi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center p-5 bg-light rounded-4 border">
+            <h5 class="text-muted mb-2">Hiện chưa có bé nào đang chờ nhận nuôi</h5>
+            <p class="text-secondary small mb-0">Bạn vui lòng quay lại sau hoặc liên hệ trạm cứu hộ nhé!</p>
+        </div>
+    }
+</section>
+
+<!-- QUY TRÌNH 3 BƯỚC NHẬN NUÔI -->
+<section class="p-4 p-md-5 rounded-4 bg-white border shadow-sm">
+    <div class="text-center mb-4">
+        <h3 class="fw-bold text-dark">Quy trình nhận nuôi đơn giản</h3>
+        <p class="text-muted mb-0">Chỉ với 3 bước để đón một thành viên mới về gia đình</p>
+    </div>
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="p-3 rounded-4 h-100" style="background-color: #fff7ed;">
+                <div class="fs-2 mb-2">🔍</div>
+                <h5 class="fw-bold">1. Chọn bé phù hợp</h5>
+                <p class="small text-secondary mb-0">Tìm kiếm theo loài, giới tính, khu vực và xem kỹ ghi chú sức khỏe của bé.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 rounded-4 h-100" style="background-color: #f0fdf4;">
+                <div class="fs-2 mb-2">📝</div>
+                <h5 class="fw-bold">2. Gửi đơn đăng ký</h5>
+                <p class="small text-secondary mb-0">Điền lời nhắn về điều kiện chăm sóc để trạm cứu hộ hiểu rõ môi trường sống của bé.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 rounded-4 h-100" style="background-color: #eff6ff;">
+                <div class="fs-2 mb-2">🏡</div>
+                <h5 class="fw-bold">3. Xét duyệt &amp; Đón bé</h5>
+                <p class="small text-secondary mb-0">Trạm xác nhận đơn và hẹn lịch bàn giao bé về mái ấm mới của bạn.</p>
+            </div>
+        </div>
+    </div>
+</section>

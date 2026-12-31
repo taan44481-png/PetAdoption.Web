@@ -1,0 +1,180 @@
+﻿@model IEnumerable<PetAdoption.Web.Models.User>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId);
+    var selectedRole = ViewBag.SelectedRole as string ?? "";
+    var userList = Model?.ToList() ?? new List<PetAdoption.Web.Models.User>();
+}
+
+<style>
+    .users-header-banner {
+        background: linear-gradient(135deg, #fff5eb 0%, #ffe4d6 60%, #fff9e6 100%);
+        border: 1px solid #ffd8be;
+        border-radius: 1.25rem;
+    }
+
+    .btn-coral {
+        background: linear-gradient(135deg, #ff7a59, #ff5733);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+    }
+
+        .btn-coral:hover {
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(255, 107, 74, 0.3);
+        }
+
+    .badge-active-warm {
+        background-color: #dcfce7 !important;
+        color: #166534 !important;
+        border: 1px solid #22c55e !important;
+        font-weight: 600;
+    }
+
+    .badge-locked-warm {
+        background-color: #fee2e2 !important;
+        color: #991b1b !important;
+        border: 1px solid #ef4444 !important;
+        font-weight: 600;
+    }
+</style>
+
+<div class="users-header-banner p-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="badge rounded-pill px-3 py-1 mb-2" style="background-color: #ffedd5; color: #c2410c;">
+            🛡️ Quản trị hệ thống
+        </span>
+        <h2 class="fw-bold text-dark mb-1">Quản lý tài khoản</h2>
+        <p class="text-secondary small mb-0">Tìm kiếm theo Email, phân quyền, khóa/mở khóa hoặc tạo tài khoản mới.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
+            Tổng: <strong style="color: #ea580c;">@userList.Count</strong> tài khoản
+        </span>
+        <a asp-controller="Users" asp-action="Create" class="btn btn-coral rounded-pill px-4 py-2">
+            + Thêm tài khoản
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success rounded-4 border-0 shadow-sm">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger rounded-4 border-0 shadow-sm">@TempData["Error"]</div>
+}
+
+<!-- TÌM KIẾM THEO EMAIL & LỌC VAI TRÒ -->
+<div class="bg-white p-3 p-md-4 mb-4 rounded-4 border shadow-sm">
+    <form method="get" asp-controller="Users" asp-action="Index" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="email" value="@ViewBag.SearchEmail"
+                   class="form-control rounded-pill px-3"
+                   placeholder="Tìm kiếm theo Email (VD: nctu.edu.vn, gmail.com...)" />
+        </div>
+        <div class="col-md-3">
+            <select name="role" class="form-select rounded-pill px-3">
+                <option value="" selected="@string.IsNullOrEmpty(selectedRole)">-- Tất cả vai trò --</option>
+                <option value="Adopter" selected="@(selectedRole == "Adopter")">Adopter (Người nhận nuôi)</option>
+                <option value="Staff" selected="@(selectedRole == "Staff")">Staff (Nhân viên)</option>
+                <option value="Admin" selected="@(selectedRole == "Admin")">Admin (Quản trị viên)</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-coral rounded-pill px-4 flex-grow-1">Tìm kiếm</button>
+            <a asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3">Xóa lọc</a>
+        </div>
+    </form>
+</div>
+
+<div class="table-responsive bg-white border rounded-4 shadow-sm overflow-hidden">
+    <table class="table table-hover align-middle mb-0">
+        <thead style="background-color: #fff7ed;">
+            <tr>
+                <th class="ps-4">ID</th>
+                <th>Họ tên</th>
+                <th>Email</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th>Ngày tạo</th>
+                <th class="text-end pe-4">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!userList.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        Không tìm thấy tài khoản nào khớp với từ khóa tìm kiếm.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var u in userList)
+                {
+                    var badgeClass = u.Role switch
+                    {
+                        "Admin" => "bg-danger",
+                        "Staff" => "bg-primary",
+                        _ => "bg-secondary"
+                    };
+
+                    <tr class="@(u.IsActive ? "" : "table-light text-muted")">
+                        <td class="ps-4">#@u.UserId</td>
+                        <td class="fw-semibold">
+                            @u.FullName
+                            @if (u.UserId == currentUserId)
+                            {
+                                <span class="badge bg-info text-dark ms-1 rounded-pill">Bạn</span>
+                            }
+                        </td>
+                        <td>@u.Email</td>
+                        <td><span class="badge @badgeClass rounded-pill px-3">@u.Role</span></td>
+                        <td>
+                            @if (u.IsActive)
+                            {
+                                <span class="badge badge-active-warm rounded-pill px-3 py-2">Hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-locked-warm rounded-pill px-3 py-2">Đã khóa</span>
+                            }
+                        </td>
+                        <td>@u.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end pe-4">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-controller="Users" asp-action="Edit" asp-route-id="@u.UserId"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3">Sửa</a>
+
+                                @if (u.UserId != currentUserId)
+                                {
+                                    <form asp-controller="Users" asp-action="ToggleStatus" method="post" class="m-0">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@u.UserId" />
+                                        <button type="submit"
+                                                class="btn btn-sm rounded-pill px-3 @(u.IsActive ? "btn-outline-warning" : "btn-outline-success")">
+                                            @(u.IsActive ? "Khóa" : "Mở khóa")
+                                        </button>
+                                    </form>
+
+                                    <form asp-controller="Users" asp-action="Delete" method="post" class="m-0"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn xóa tài khoản @u.Email không?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@u.UserId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Xóa</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

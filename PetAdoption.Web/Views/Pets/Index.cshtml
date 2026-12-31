@@ -1,0 +1,296 @@
+﻿@model IEnumerable<PetAdoption.Web.Models.Pet>
+@{
+    var isManager = User.IsInRole("Staff") || User.IsInRole("Admin");
+    ViewData["Title"] = isManager ? "Quản lý thú cưng" : "Tìm kiếm thú cưng";
+    var currentStatus = Context.Request.Query["status"].ToString();
+    var currentGender = Context.Request.Query["gender"].ToString();
+    var petList = Model?.ToList() ?? new List<PetAdoption.Web.Models.Pet>();
+}
+
+<style>
+    .pets-header-banner {
+        background: linear-gradient(135deg, #fff5eb 0%, #ffe4d6 60%, #fff9e6 100%);
+        border: 1px solid #ffd8be;
+        border-radius: 1.25rem;
+    }
+
+    .filter-box {
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 1.25rem;
+    }
+
+    .btn-coral {
+        background: linear-gradient(135deg, #ff7a59, #ff5733);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .btn-coral:hover {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(255, 107, 74, 0.3);
+        }
+
+    .pet-card {
+        border: 1px solid #f1f5f9;
+        border-radius: 1.25rem;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        background: #ffffff;
+    }
+
+        .pet-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+        }
+
+    .pet-card-img {
+        height: 220px;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    .admin-table-card {
+        border: 1px solid #fed7aa;
+        border-radius: 1.25rem;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .badge-pending-warm {
+        background-color: #fef3c7 !important;
+        color: #92400e !important;
+        border: 1px solid #f59e0b !important;
+        font-weight: 600;
+    }
+
+    .badge-available-warm {
+        background-color: #dcfce7 !important;
+        color: #166534 !important;
+        border: 1px solid #22c55e !important;
+        font-weight: 600;
+    }
+
+    .badge-adopted-warm {
+        background-color: #e2e8f0 !important;
+        color: #334155 !important;
+        border: 1px solid #94a3b8 !important;
+        font-weight: 600;
+    }
+
+    .btn-edit-warm {
+        background-color: #fff7ed;
+        color: #b45309;
+        border: 1px solid #f59e0b;
+        font-weight: 600;
+    }
+
+        .btn-edit-warm:hover {
+            background-color: #fef3c7;
+            color: #78350f;
+            border-color: #d97706;
+        }
+</style>
+
+<!-- HEADER TƯƠI SÁNG -->
+<div class="pets-header-banner p-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="badge rounded-pill px-3 py-1 mb-2" style="background-color: #ffedd5; color: #c2410c;">
+            🐾 @(isManager ? "Bảng điều khiển thú cưng" : "Tìm bạn đồng hành")
+        </span>
+        <h2 class="fw-bold text-dark mb-1">
+            @(isManager ? "Quản lý danh sách thú cưng" : "Danh sách thú cưng cần nhận nuôi")
+        </h2>
+        <p class="text-secondary small mb-0">
+            @(isManager
+                        ? "Theo dõi trạng thái, cập nhật thông tin sức khỏe và đăng tin các bé mới."
+                        : "Lọc theo loài, giới tính hoặc khu vực gần bạn để tìm bé phù hợp nhất.")
+        </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
+            Tổng: <strong style="color: #ea580c;">@petList.Count</strong> bé
+        </span>
+        @if (isManager)
+        {
+            <a asp-action="Create" class="btn btn-coral rounded-pill px-4 py-2">
+                + Đăng tin thú cưng
+            </a>
+        }
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success rounded-4 border-0 shadow-sm">@TempData["Success"]</div>
+}
+
+<!-- BỘ LỌC TÌM KIẾM -->
+<div class="filter-box p-3 p-md-4 mb-4 shadow-sm">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="@(isManager ? "col-md-2" : "col-md-3")">
+            <input type="text" name="species" value="@Context.Request.Query["species"]"
+                   class="form-control rounded-pill px-3" placeholder="Loài (Chó, Mèo...)" />
+        </div>
+        <div class="@(isManager ? "col-md-3" : "col-md-3")">
+            <input type="text" name="district" value="@Context.Request.Query["district"]"
+                   class="form-control rounded-pill px-3" placeholder="Quận/Huyện (Ninh Kiều...)" />
+        </div>
+        <div class="@(isManager ? "col-md-2" : "col-md-3")">
+            <select name="gender" class="form-select rounded-pill px-3">
+                <option value="" selected="@string.IsNullOrEmpty(currentGender)">-- Giới tính --</option>
+                <option value="Đực" selected="@(currentGender == "Đực")">Đực</option>
+                <option value="Cái" selected="@(currentGender == "Cái")">Cái</option>
+                <option value="Chưa rõ" selected="@(currentGender == "Chưa rõ")">Chưa rõ</option>
+            </select>
+        </div>
+        @if (isManager)
+        {
+            <div class="col-md-2">
+                <select name="status" class="form-select rounded-pill px-3">
+                    <option value="" selected="@string.IsNullOrEmpty(currentStatus)">-- Trạng thái --</option>
+                    <option value="Available" selected="@(currentStatus == "Available")">Sẵn sàng nhận nuôi</option>
+                    <option value="Pending" selected="@(currentStatus == "Pending")">Đang chờ duyệt</option>
+                    <option value="Adopted" selected="@(currentStatus == "Adopted")">Đã có chủ</option>
+                </select>
+            </div>
+        }
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-coral rounded-pill px-4 flex-grow-1">Tìm kiếm</button>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-3">Xóa lọc</a>
+        </div>
+    </form>
+</div>
+
+@if (!petList.Any())
+{
+    <div class="text-center p-5 bg-white rounded-4 border shadow-sm">
+        <div class="fs-1 mb-2">🐶🐱</div>
+        <h5 class="fw-bold text-dark">Không tìm thấy bé thú cưng nào phù hợp</h5>
+        <p class="text-muted small mb-3">Thử thay đổi từ khóa hoặc nhấn "Xóa lọc" để xem toàn bộ danh sách nhé.</p>
+        <a asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">Xem tất cả</a>
+    </div>
+}
+else if (!isManager)
+{
+    <!-- GIAO DIỆN DẠNG THẺ CARD CHO NGƯỜI NHẬN NUÔI -->
+    <div class="row g-4">
+        @foreach (var item in petList)
+        {
+            var badgeClass = item.Status == "Available" ? "badge-available-warm" : "badge-pending-warm";
+            var fallbackImg = item.Species.Contains("Mèo", StringComparison.OrdinalIgnoreCase)
+            ? "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80"
+            : "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=80";
+            var displayImg = !string.IsNullOrWhiteSpace(item.ImageUrl) ? item.ImageUrl : fallbackImg;
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card pet-card h-100 shadow-sm">
+                    <div class="position-relative">
+                        <img src="@displayImg" alt="@item.Name" class="pet-card-img" />
+                        <span class="badge @badgeClass position-absolute top-0 end-0 m-3 px-3 py-2 rounded-pill shadow-sm">
+                            @item.StatusText
+                        </span>
+                    </div>
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title fw-bold mb-0 text-dark">@item.Name</h5>
+                            <span class="badge bg-light text-dark border rounded-pill px-3">@item.Gender</span>
+                        </div>
+
+                        <div class="small text-muted mb-2">
+                            <span><strong>@item.Species</strong></span> •
+                            <span>@item.AgeMonths tháng tuổi</span> •
+                            <span>📍 @item.District</span>
+                        </div>
+
+                        <p class="card-text text-secondary small flex-grow-1">
+                            @(string.IsNullOrWhiteSpace(item.Description)
+                                                ? "Bé ngoan, khỏe mạnh và đang rất mong tìm được một mái ấm yêu thương."
+                                                : (item.Description.Length > 95 ? item.Description[..95] + "..." : item.Description))
+                </p>
+
+                        <a asp-action="Details" asp-route-id="@item.PetId"
+                           class="btn btn-coral w-100 rounded-pill mt-2">
+                            Chi tiết &amp; Nhận nuôi
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- GIAO DIỆN BẢNG QUẢN TRỊ TƯƠI SÁNG CHO ADMIN & STAFF -->
+    <div class="admin-table-card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #fff7ed;">
+                    <tr>
+                        <th style="width: 88px;" class="ps-4">Ảnh</th>
+                        <th>Tên bé</th>
+                        <th>Loài</th>
+                        <th>Giới tính</th>
+                        <th>Tuổi</th>
+                        <th>Khu vực</th>
+                        <th>Ghi chú sức khỏe</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end pe-4">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in petList)
+                    {
+                        var badgeClass = item.Status switch
+                        {
+                            "Available" => "badge-available-warm",
+                            "Pending" => "badge-pending-warm",
+                            _ => "badge-adopted-warm"
+                        };
+                        <tr>
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.Name" class="rounded-3 border"
+                                         style="width: 64px; height: 64px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div class="bg-light border rounded-3 d-flex align-items-center justify-content-center text-muted small"
+                                         style="width: 64px; height: 64px;">
+                                        🐾
+                                    </div>
+                                }
+                        </td>
+                        <td class="fw-bold text-dark">@item.Name</td>
+                        <td>@item.Species</td>
+                        <td><span class="badge bg-light text-dark border rounded-pill px-2">@item.Gender</span></td>
+                        <td>@item.AgeMonths tháng</td>
+                        <td>@item.District</td>
+                        <td class="small text-secondary" style="max-width: 220px;">
+                            @(string.IsNullOrWhiteSpace(item.Description)
+                                                    ? "—"
+                                                    : (item.Description.Length > 55 ? item.Description[..55] + "..." : item.Description))
+                    </td>
+                    <td><span class="badge @badgeClass rounded-pill px-3 py-2">@item.StatusText</span></td>
+                    <td class="text-end pe-4">
+                        <div class="d-inline-flex gap-1">
+                            <a asp-action="Edit" asp-route-id="@item.PetId" class="btn btn-sm btn-edit-warm rounded-pill px-3">
+                                Sửa
+                            </a>
+                            <a asp-action="Details" asp-route-id="@item.PetId" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                Chi tiết
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

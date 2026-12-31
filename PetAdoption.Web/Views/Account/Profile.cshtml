@@ -1,0 +1,113 @@
+﻿@model PetAdoption.Web.Models.User
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    var roleText = Model.Role switch
+    {
+        "Admin" => "Quản trị viên hệ thống",
+        "Staff" => "Nhân viên trạm cứu hộ",
+        _ => "Người nhận nuôi"
+    };
+}
+
+<style>
+    .profile-banner {
+        background: linear-gradient(135deg, #fff5eb 0%, #ffe4d6 60%, #fff9e6 100%);
+        border: 1px solid #ffd8be;
+        border-radius: 1.25rem;
+    }
+
+    .btn-coral {
+        background: linear-gradient(135deg, #ff7a59, #ff5733);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+    }
+
+        .btn-coral:hover {
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(255, 107, 74, 0.3);
+        }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="profile-banner p-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge rounded-pill px-3 py-1 mb-2" style="background-color: #ffedd5; color: #c2410c;">
+                    👤 Hồ sơ tài khoản
+                </span>
+                <h2 class="fw-bold text-dark mb-1">@Model.FullName</h2>
+                <p class="text-secondary small mb-0">
+                    Vai trò: <strong>@roleText</strong> • Tham gia ngày @Model.CreatedAt.ToString("dd/MM/yyyy")
+                </p>
+            </div>
+            <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
+                ID: #@Model.UserId
+            </span>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger rounded-4 border-0 shadow-sm">@ViewBag.Error</div>
+        }
+        @if (ViewBag.Success != null)
+        {
+            <div class="alert alert-success rounded-4 border-0 shadow-sm">@ViewBag.Success</div>
+        }
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <form method="post" asp-controller="Account" asp-action="Profile">
+                    @Html.AntiForgeryToken()
+
+                    <h5 class="fw-bold text-dark mb-3">1. Thông tin liên hệ cơ bản</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" name="fullName" value="@Model.FullName" class="form-control rounded-3" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Số điện thoại / Zalo</label>
+                            <input type="tel" name="phoneNumber" value="@Model.PhoneNumber" class="form-control rounded-3"
+                                   placeholder="VD: 0912345678" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Địa chỉ Email <span class="text-danger">*</span></label>
+                            <input type="email" name="email" value="@Model.Email" class="form-control rounded-3" required />
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <h5 class="fw-bold text-dark mb-1">2. Đổi mật khẩu (tùy chọn)</h5>
+                    <p class="text-muted small mb-3">Bỏ trống 3 ô bên dưới nếu bạn chỉ muốn cập nhật thông tin cá nhân.</p>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Mật khẩu hiện tại</label>
+                            <input type="password" name="currentPassword" class="form-control rounded-3" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Mật khẩu mới</label>
+                            <input type="password" name="newPassword" minlength="6" class="form-control rounded-3"
+                                   placeholder="Tối thiểu 6 ký tự" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Xác nhận mật khẩu mới</label>
+                            <input type="password" name="confirmPassword" minlength="6" class="form-control rounded-3" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-coral rounded-pill px-4 py-2">
+                            Lưu thay đổi
+                        </button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                            Quay về trang chủ
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

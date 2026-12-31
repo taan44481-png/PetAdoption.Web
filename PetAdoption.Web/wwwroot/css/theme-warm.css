@@ -1,0 +1,76 @@
+﻿:root {
+    --warm-bg-top: #fff7f0;
+    --warm-bg-bottom: #fef1e6;
+    --warm-nav-start: #fff0e3;
+    --warm-nav-end: #ffe1cc;
+    --warm-border: #fed7aa;
+    --warm-accent: #ea580c;
+    --warm-accent-soft: #ffedd5;
+}
+
+html, body {
+    background: linear-gradient(180deg, var(--warm-bg-top) 0%, var(--warm-bg-bottom) 100%) !important;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+/* Thanh điều hướng có sắc độ riêng */
+.navbar,
+header .navbar {
+    background: linear-gradient(90deg, var(--warm-nav-start) 0%, var(--warm-nav-end) 100%) !important;
+    border-bottom: 1px solid var(--warm-border) !important;
+}
+
+    .navbar .nav-link {
+        color: #334155 !important;
+        font-weight: 500;
+        border-radius: 999px;
+        padding: 0.4rem 0.85rem !important;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+        .navbar .nav-link:hover,
+        .navbar .nav-link:focus {
+            background-color: #ffffff !important;
+            color: var(--warm-accent) !important;
+        }
+
+/* Card mặc định có viền đào và ánh ấm */
+.card:not(.pet-card) {
+    background: linear-gradient(180deg, #ffffff 0%, #fffaf5 100%) !important;
+    border: 1px solid var(--warm-border) !important;
+    border-radius: 1.25rem !important;
+}
+
+.pet-card .card-body {
+    background: linear-gradient(180deg, #ffffff 0%, #fff9f3 100%);
+    border-top: 3px solid #fdba74;
+}
+
+/* Header bảng đồng bộ cam đào */
+.table thead th,
+.table thead.table-light th {
+    background-color: #ffedd5 !important;
+    color: #7c2d12 !important;
+    border-bottom-color: #fdba74 !important;
+}
+
+.table tbody tr:hover {
+    background-color: #fff7ed !important;
+}
+
+/* Khối trống / thông báo nhẹ */
+.bg-light.border,
+.bg-light.rounded-4 {
+    background-color: #fff4ea !important;
+    border-color: var(--warm-border) !important;
+}
+
+/* Footer đồng bộ */
+footer,
+footer.footer,
+footer.border-top {
+    background: linear-gradient(90deg, #fff3e8 0%, #ffe8d6 100%) !important;
+    border-top: 1px solid var(--warm-border) !important;
+    color: #475569;
+}

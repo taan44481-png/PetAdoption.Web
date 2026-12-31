@@ -1,0 +1,85 @@
+﻿@{
+    ViewData["Title"] = "Quy trình nhận nuôi";
+}
+
+<div class="mb-4">
+    <span class="badge bg-primary-subtle text-primary mb-2">Hướng dẫn chi tiết</span>
+    <h1 class="h2 fw-bold">Quy trình nhận nuôi thú cưng tại Trạm Yêu Thương</h1>
+    <p class="text-muted">
+        Để đảm bảo các bé tìm được mái ấm an toàn và lâu dài, quy trình nhận nuôi gồm 4 bước minh bạch dưới đây.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="badge bg-primary rounded-pill mb-2">Bước 1</div>
+                <h5 class="card-title fw-bold">Tìm kiếm thú cưng</h5>
+                <p class="card-text text-muted small mb-0">
+                    Vào mục <strong>Tìm thú cưng</strong>, lọc theo loài (Chó, Mèo) hoặc khu vực để chọn bé phù hợp với điều kiện sinh hoạt của gia đình.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="badge bg-primary rounded-pill mb-2">Bước 2</div>
+                <h5 class="card-title fw-bold">Gửi yêu cầu nhận nuôi</h5>
+                <p class="card-text text-muted small mb-0">
+                    Đăng nhập tài khoản, mở trang <strong>Chi tiết &amp; Nhận nuôi</strong> của bé và điền lời nhắn về không gian sống, kinh nghiệm chăm sóc.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="badge bg-primary rounded-pill mb-2">Bước 3</div>
+                <h5 class="card-title fw-bold">Nhân viên xét duyệt</h5>
+                <p class="card-text text-muted small mb-0">
+                    Nhân viên trạm cứu hộ kiểm tra hồ sơ, liên hệ trao đổi thêm nếu cần và cập nhật trạng thái đơn tại mục <strong>Đơn nhận nuôi</strong>.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="badge bg-success rounded-pill mb-2">Bước 4</div>
+                <h5 class="card-title fw-bold">Đón bé về nhà</h5>
+                <p class="card-text text-muted small mb-0">
+                    Sau khi đơn chuyển sang <strong>Đã duyệt</strong>, bạn đến trạm ký cam kết chăm sóc và đón bé về ngôi nhà mới.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <h4 class="h5 fw-bold mb-3">Điều kiện cơ bản đối với người nhận nuôi</h4>
+        <ul class="mb-0 text-muted">
+            <li class="mb-2">Từ đủ 18 tuổi trở lên, có sự đồng thuận của các thành viên sống cùng nhà.</li>
+            <li class="mb-2">Có không gian sinh hoạt an toàn (nhà có rào chắn hoặc lưới ban công đối với mèo).</li>
+            <li class="mb-2">Cam kết tiêm phòng, tẩy giun định kỳ và không bỏ rơi, sang nhượng bé trái phép.</li>
+            <li>Sẵn sàng cập nhật hình ảnh của bé cho trạm cứu hộ trong thời gian đầu hòa nhập.</li>
+        </ul>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+    <a asp-controller="Pets" asp-action="Index" class="btn btn-primary">
+        Bắt đầu tìm thú cưng
+    </a>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-secondary">
+            Đăng ký tài khoản ngay
+        </a>
+    }
+</div>
